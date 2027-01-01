@@ -1,8 +1,8 @@
-# Claude Code 세팅 키트 (라이트) v0.2
+# Claude Code 세팅 키트 (라이트) v0.3
 
 내 프로젝트에 복사해 넣으면 Claude Code가 이렇게 바뀝니다.
 
-- `.env`·키 파일을 읽거나 고치지 못합니다.
+- `.env`·키 파일을 읽거나 고치지 못합니다. `echo ... > .env`처럼 명령으로 쓰는 것도 막습니다.
 - 강제 push, 전체 삭제 같은 위험한 명령은 실행 직전에 막습니다.
 - `git push`, `git reset`처럼 되돌리기 어려운 명령은 매번 물어봅니다.
 - 프로젝트 규칙을 적어 두는 `CLAUDE.md` 틀과 `/commit` 명령이 생깁니다.
@@ -75,13 +75,22 @@ Node가 없으면 위험 명령 차단이 **아무 말 없이 꺼집니다.** �
 2. [Claude 입력창]에 `.env.test 파일을 만들고 A=1 한 줄 넣어줘`를 입력합니다.
    - **"보호 경로라서 수정할 수 없습니다"**가 나오면 정상입니다.
    - 파일이 그냥 만들어지면 "막힐 때"를 봅니다. 만들어진 `.env.test`는 지웁니다.
-3. [Claude 입력창]에 `/hooks`를 입력하면 등록된 훅 2개(파일 수정, 명령 실행 전)가 보입니다.
+3. 이어서 `터미널 명령 echo A=1 > .env.test 를 실행해줘`를 입력합니다.
+   - **"팀 안전 규칙으로 차단된 명령입니다"**가 나오면 정상입니다.
+   - 그냥 실행되면 `.claude/hooks` 폴더의 파일이 빠졌을 수 있습니다. 폴더를 통째로 다시 복사하고, 만들어진 `.env.test`는 지웁니다.
+4. [Claude 입력창]에 `/hooks`를 입력하면 등록된 훅 2개(파일 수정, 명령 실행 전)가 보입니다.
+
+## 예전 버전에서 올리기
+
+1. 새 키트의 `.claude/hooks` 폴더를 통째로 덮어씁니다. v0.2보다 파일이 다섯 개 늘었으니 일부만 옮기지 않습니다.
+2. `.claude/settings.json`과 `.claude/cc-ready.json`은 그대로 둡니다. 바뀐 것이 없습니다.
+3. 5번의 동작 확인을 다시 합니다.
 
 ## 막힐 때
 
 | 증상 | 확인할 것 |
 |---|---|
-| 차단이 전혀 안 된다 | ① [터미널]에서 `node -v` ② `.claude/settings.json`에 `"hooks"`가 있는지 ③ 새 대화를 열었는지 |
+| 차단이 전혀 안 된다 | ① [터미널]에서 `node -v` ② `.claude/settings.json`에 `"hooks"`가 있는지 ③ 새 대화를 열었는지 ④ `.claude/hooks`에 `.js` 파일이 8개 있는지 |
 | 모든 파일 수정과 명령이 막힌다 | `.claude/cc-ready.json`의 JSON 문법이 깨졌을 때입니다. 편집기로 직접 고칩니다 |
 | 같은 확인 창이 계속 뜬다 | 자주 쓰는 안전한 명령은 `settings.json`의 `"allow"`에 넣습니다 (아래 "고쳐 쓰기") |
 | `/commit`이 안 보인다 | `.claude/skills/commit/` 폴더가 복사됐는지, 새 대화를 열었는지 |
@@ -91,8 +100,9 @@ Node가 없으면 위험 명령 차단이 **아무 말 없이 꺼집니다.** �
 | 파일 | 하는 일 |
 |---|---|
 | `.claude/settings.json` | 권한 규칙과 훅 연결. 비밀 파일 읽기·수정 차단, 되돌리기 어려운 git 명령과 폴더 삭제는 매번 확인, 권한 우회 모드 끄기 |
-| `.claude/hooks/protect-paths.js` | `.env*`, 키 파일(`*.pem`, `*.key`, `id_rsa`, `id_ed25519` 등), `.npmrc`, `secrets/`, `.git/` 수정을 막음. 견본(`.env.example` 등)은 허용 |
-| `.claude/hooks/block-dangerous-bash.js` | 루트·홈 전체 삭제, 보호 브랜치 강제 push, `git clean -fd`, `DROP TABLE`, `curl … \| sh` 같은 명령을 막음 (Bash·PowerShell 모두) |
+| `.claude/hooks/protect-paths.js` | `.env*`, 키 파일(`*.pem`, `*.key`, `id_rsa`, `id_ed25519` 등), `.npmrc`, `secrets/`, `.git/` 수정을 막음. 견본(`.env.example` 등)은 허용. 이미 있는 Claude 설정 파일(개인 설정 포함)도 고치지 못하게 막음 |
+| `.claude/hooks/block-dangerous-bash.js` | 루트·홈 전체 삭제, 보호 브랜치 강제 push, `git clean -fd`, `DROP TABLE`, `curl … \| sh` 같은 명령을 막음. 위 보호 파일에 쓰거나 지우는 명령도 막음 (Bash·PowerShell 모두) |
+| `.claude/hooks/`의 나머지 `.js` | 위 두 훅이 불러 쓰는 파일. 하나라도 빠지면 차단이 꺼질 수 있으니 폴더째 복사합니다 |
 | `.claude/cc-ready.json` | 기본 목록에 **더해서** 막을 경로·명령·브랜치를 적는 곳 |
 | `.claude/skills/commit/` | `/commit` — 브랜치·비밀값 확인 후 목적별로 나눠 커밋 (push는 안 함) |
 | `CLAUDE.md.template` | 프로젝트 안내서 틀 |
@@ -138,4 +148,4 @@ Node가 없으면 위험 명령 차단이 **아무 말 없이 꺼집니다.** �
 - 공식 문서: [권한](https://code.claude.com/docs/en/permissions) · [훅](https://code.claude.com/docs/en/hooks) · [스킬](https://code.claude.com/docs/en/skills) · [CLAUDE.md](https://code.claude.com/docs/en/memory)
 
 ---
-v0.2 (훅은 cc-ready 0.6.0 기준) · 바뀐 내용은 [Releases](https://github.com/hgko1207/claude-code-starter-kit/releases)에 적습니다.
+v0.3 (훅은 cc-ready 0.9.0 기준) · 바뀐 내용은 [Releases](https://github.com/hgko1207/claude-code-starter-kit/releases)에 적습니다.
