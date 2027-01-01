@@ -83,7 +83,7 @@ Node가 없으면 위험 명령 차단이 **아무 말 없이 꺼집니다.** �
 ## 예전 버전에서 올리기
 
 1. 새 키트의 `.claude/hooks` 폴더를 통째로 덮어씁니다. v0.2보다 파일이 다섯 개 늘었으니 일부만 옮기지 않습니다.
-2. `.claude/settings.json`과 `.claude/cc-ready.json`은 그대로 둡니다. 바뀐 것이 없습니다.
+2. 나머지 파일은 그대로 둡니다. v0.2의 `.claude/team-ai.json`은 이름이 `cc-ready.json`으로 바뀌었지만 예전 이름도 그대로 읽습니다. 둘 다 있으면 `cc-ready.json`만 읽으니, 직접 적은 내용이 있으면 새 파일을 복사하지 않습니다.
 3. 5번의 동작 확인을 다시 합니다.
 
 ## 막힐 때
@@ -138,7 +138,7 @@ Node가 없으면 위험 명령 차단이 **아무 말 없이 꺼집니다.** �
 - 권한 규칙과 훅은 **실수를 막는 장치이지 보안 장치가 아닙니다.** 변형된 명령이나 스크립트를 통한 접근까지 모두 막지는 못합니다. 비밀 정보는 저장소에 두지 마세요.
 - 훅은 잘못 막는 일이 없도록 정말 위험한 경우만 막고, 나머지 되돌리기 어려운 명령은 매번 확인(`ask`)으로 둡니다.
 - 권한 우회 모드 끄기(`disableBypassPermissionsMode`)는 개인 설정으로 다시 켤 수 있습니다. 회사 전체에 강제하려면 IT가 배포하는 관리 설정(managed settings)을 씁니다.
-- 확인 환경: Windows 11 + Git Bash, Claude Code 2.1.83, Node.js 24. Git Bash 없이 PowerShell만 있는 환경은 시험하지 않았습니다.
+- 확인 환경: Windows 11 + Git Bash, Claude Code 2.1.357, Node.js 26. Git Bash 없이 PowerShell만 있는 환경은 시험하지 않았습니다.
 
 </details>
 
